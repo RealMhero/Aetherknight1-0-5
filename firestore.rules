@@ -1,0 +1,79 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (
+          request.auth.token.keys().hasAll(['email', 'email_verified']) &&
+          request.auth.token.email_verified == true &&
+          request.auth.token.email is string &&
+          request.auth.token.email.size() <= 320 &&
+          request.auth.token.email.lower() in [
+            'lifeslow34@gmail.com',
+            'aomhaha502022@gmail.com',
+            'ghostm.slowlife@gmail.com',
+            'ghostm.slowlife4@gmail.com',
+            'ghostm.slowlife5@gmail.com',
+            'sova2519@gmail.com'
+          ]
+        )
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_:-]+$');
+    }
+
+    function isValidSlotId(slotId) {
+      return slotId in ['slot_1', 'slot_2', 'slot_3', 'slot_4'];
+    }
+
+    function isValidNameKey(nameKey) {
+      return nameKey is string && nameKey.size() >= 4 && nameKey.size() <= 320 && nameKey.matches('^n_[0-9a-f]+$');
+    }
+
+    match /users/{userId} {
+      allow get, list: if isSignedIn() && (isOwner(userId) || isAdmin());
+      allow create, update: if isSignedIn() && (isOwner(userId) || isAdmin());
+      allow delete: if false;
+
+      match /characters/{slotId} {
+        allow list: if isSignedIn() && (isOwner(userId) || isAdmin());
+        allow get, create, update, delete: if isSignedIn() && (isOwner(userId) || isAdmin()) && isValidSlotId(slotId);
+      }
+    }
+
+    match /characterNames/{nameKey} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isSignedIn();
+    }
+
+    match /playerSaves/{userId} {
+      allow get, list, create, update, delete: if isSignedIn() && (isOwner(userId) || isAdmin());
+    }
+
+    match /worldMaps/{mapId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /admins/{adminId} {
+      allow get, list: if isSignedIn();
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "User Account",
+      "description": "Authenticated player account header tracking character slot ownership.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "activeSlotId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "CharacterSlot": {
+      "title": "Character Slot",
+      "description": "Player character save slot (up to 4 slots: slot_1..slot_4 per UID).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "slotId": { "type": "string" },
+        "characterClass": { "type": "string" },
+        "displayName": { "type": "string" },
+        "level": { "type": "number" },
+        "exp": { "type": "number" },
+        "gold": { "type": "number" },
+        "weaponMode": { "type": "string" },
+        "equippedSet": { "type": "string" },
+        "learnedSkills": { "type": "array", "items": { "type": "string" } },
+        "claimedLevelRewards": { "type": "array", "items": { "type": "number" } },
+        "lastMapId": { "type": "string" },
+        "lastPosX": { "type": "number" },
+        "lastPosY": { "type": "number" },
+        "lastPosZ": { "type": "number" },
+        "lastYaw": { "type": "number" },
+        "playerHp": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "slotId",
+        "characterClass",
+        "displayName",
+        "level",
+        "exp",
+        "gold",
+        "weaponMode",
+        "equippedSet",
+        "learnedSkills",
+        "lastMapId",
+        "playerHp",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PlayerSave": {
+      "title": "Legacy Player Save",
+      "description": "Legacy single-character player save migrated automatically into slot_1.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "level": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "level", "updatedAt"]
+    },
+    "WorldMap": {
+      "title": "World Map Definition",
+      "description": "Shared 3D zone configuration synced across clients.",
+      "type": "object",
+      "properties": {
+        "mapId": { "type": "string" },
+        "name": { "type": "string" },
+        "biome": { "type": "string" },
+        "version": { "type": "number" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["mapId", "name", "biome", "version", "updatedBy", "updatedAt"]
+    },
+    "CharacterNameLock": {
+      "title": "Character Name Lock",
+      "description": "Global unique character name reservation keyed by lowercase UTF-8 hex nameKey.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string" },
+        "slotId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "normalizedName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "slotId", "displayName", "normalizedName", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "Admin Record",
+      "description": "Authorized game administrator record.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Authenticated user account metadata."
+    },
+    "/users/{userId}/characters/{slotId}": {
+      "schema": { "$ref": "#/entities/CharacterSlot" },
+      "description": "Up to 4 character slots per UID (slot_1, slot_2, slot_3, slot_4)."
+    },
+    "/characterNames/{nameKey}": {
+      "schema": { "$ref": "#/entities/CharacterNameLock" },
+      "description": "Global unique character name registry preventing duplicate character names across all accounts."
+    },
+    "/playerSaves/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerSave" },
+      "description": "Legacy player save collection maintained for backward migration."
+    },
+    "/worldMaps/{mapId}": {
+      "schema": { "$ref": "#/entities/WorldMap" },
+      "description": "Publicly readable world map definitions writable only by admins."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Administrator role registry."
+    }
+  }
+}
